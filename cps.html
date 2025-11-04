@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Training CPS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    html,body{height:100%;margin:0;color:var(--text);font-family:var(--font); background:var(--bg);}
+    .center{display:flex;align-items:center;justify-content:center;height:100vh;flex-direction:column;gap:1rem;}
+    .blue-rect{
+      width:320px;
+      height:160px;
+      background:var(--panel);
+      border-radius:10px;
+      box-shadow:0 6px 18px rgba(0,0,0,0.6);
+      display:flex;align-items:center;justify-content:center;color:var(--text);font-weight:700;
+    }
+    .result, .rating{ margin-top:8px; font-weight:700; font-size:1rem; text-align:center; color:var(--text); }
+    .page-title{ position:fixed; top:16px; left:50%; transform:translateX(-50%); margin:0; color:var(--text); font-weight:700; font-size:clamp(18px,3.5vw,28px); z-index:1000; }
+    .play-button{ border-radius:8px; padding:0.6rem 1rem; }
+  </style>
+</head>
+<body>
+  <h1 class="page-title">Training CPS</h1>
+
+  <main class="center" aria-hidden="false">
+    <button id="playBtn" class="play-button accent" type="button">play</button>
+    <div class="blue-rect" role="region" aria-label="CPS area"></div>
+  </main>
+
+  <script>
+    (function(){
+      const play=document.getElementById('playBtn'), rect=document.querySelector('.blue-rect');
+      let clicks=0, running=false, timerInt;
+      function getRating(avgCps){
+        if (avgCps <= 5) return 'slow';
+        if (avgCps >= 6 && avgCps < 7) return 'average';
+        if (avgCps >= 7 && avgCps < 8) return 'fast';
+        if (avgCps >= 8 && avgCps <= 15) return 'very fast';
+        return 'very fast';
+      }
+      function endTest(){
+        running=false; clearInterval(timerInt); rect.removeEventListener('click',inc);
+        const cps = clicks / 5;
+        const avg = cps.toFixed(2);
+        play.textContent = 'play';
+        const ratingEl = document.createElement('div');
+        ratingEl.className = 'rating';
+        ratingEl.textContent = getRating(cps);
+        const resultEl = document.createElement('div');
+        resultEl.className = 'result';
+        resultEl.textContent = `${clicks} clicks in 5s — Average: ${avg} CPS`;
+        const back=document.createElement('button');
+        back.textContent='Back'; back.className='play-button'; back.classList.add('back-temp'); back.style.marginTop='8px';
+        back.addEventListener('click',()=>history.back());
+        const existing = document.querySelectorAll('.result, .rating, .play-button.back-temp');
+        existing.forEach(n => { if (n !== play) n.remove(); });
+        play.insertAdjacentElement('afterend', ratingEl);
+        ratingEl.insertAdjacentElement('beforebegin', resultEl);
+        ratingEl.insertAdjacentElement('afterend', back);
+      }
+      function inc(e){ if(running) clicks++; }
+      play.addEventListener('click',()=>{
+        if(running) return;
+        clicks=0; running=true; play.textContent='5';
+        const prev = document.querySelectorAll('.result, .rating, .play-button.back-temp');
+        prev.forEach(n => n.remove());
+        rect.addEventListener('click',inc);
+        const start=Date.now();
+        timerInt=setInterval(()=>{
+          const rem=Math.max(0,5-Math.floor((Date.now()-start)/1000));
+          play.textContent=String(rem);
+          if(Date.now()-start>=5000) endTest();
+        },100);
+      });
+    })();
+  </script>
+</body>
+</html>
+

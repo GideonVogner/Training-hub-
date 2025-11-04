@@ -1,0 +1,98 @@
+:root{
+  --bg: #0b0b0b;
+  --panel: #111214;
+  --muted: #888c90;
+  --accent: #1e90ff;
+  --text: #ffffff;
+  --font: "Noto Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+
+html,body{
+  height:100%;
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  background-attachment: fixed;
+  background-size: cover;
+}
+
+/* Center container: stack children vertically and center them */
+.center{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  height:100vh;
+  gap:1rem;
+}
+
+/* Title styling */
+.title{
+  font-size:clamp(24px,6vw,48px);
+  font-weight:700;
+  margin:0;
+  text-align:center;
+  color:var(--text);
+}
+
+/* button base */
+.play-button, .action-button{
+  margin-top:0;
+  background:transparent;
+  color:var(--text);
+  border:1px solid rgba(255,255,255,0.08);
+  padding:0.6rem 1rem;
+  border-radius:8px;
+  font-weight:700;
+  font-family:var(--font);
+  cursor:pointer;
+  transition:transform 120ms ease, background 160ms ease, box-shadow 160ms ease;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.6), inset 0 -2px 0 rgba(255,255,255,0.02);
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.00));
+}
+
+/* Accent variant */
+.play-button.accent, .action-button.accent{
+  background: linear-gradient(180deg, rgba(30,144,255,0.16), rgba(30,144,255,0.06));
+  border: 1px solid rgba(30,144,255,0.18);
+  color:var(--text);
+}
+
+/* Hover */
+.play-button:hover, .action-button:hover{ transform: translateY(-2px); box-shadow: 0 8px 26px rgba(0,0,0,0.7); }
+
+/* Small muted text */
+.muted{ color: var(--muted); }
+
+/* Panels */
+.panel {
+  background: var(--panel);
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+  color: var(--text);
+}
+
+/* Utility for fixed small buttons (Back etc.) */
+.back-fixed{
+  position:fixed;
+  left:16px;
+  bottom:16px;
+  background:transparent;
+  border:1px solid rgba(255,255,255,0.06);
+  color:var(--text);
+  padding:0.5rem 0.9rem;
+  border-radius:8px;
+}
+
+/* Score / timer style */
+.score, .timer{
+  background:rgba(255,255,255,0.04);
+  color:var(--text);
+  padding:6px 8px;
+  border-radius:10px;
+  border:1px solid rgba(255,255,255,0.03);
+}

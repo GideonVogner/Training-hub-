@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Training Aim</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    html,body{height:100%;margin:0;color:var(--text);font-family:var(--font); background:var(--bg);}
+    .center{display:flex;align-items:center;justify-content:center;height:100vh;flex-direction:column;gap:1rem;}
+    .back{ position:fixed; top:16px; left:16px; background:transparent; border:1px solid rgba(255,255,255,0.06); color:var(--text); padding:0.6rem 0.9rem; border-radius:8px; font-weight:700; cursor:pointer; z-index:1000; }
+    .targets-root{position:fixed;inset:0;pointer-events:none;}
+    .target{ position:absolute; background:#ef4444; border-radius:50%; box-shadow:0 0 0 4px rgba(255,255,255,0.03), 0 6px 14px rgba(0,0,0,0.6); pointer-events:auto; transform:translate(-50%,-50%); }
+    .bomb{ position:absolute; width:48px; height:48px; background:#111; color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:900; box-shadow:0 6px 18px rgba(0,0,0,0.6); pointer-events:auto; transform:translate(-50%,-50%); z-index:500; }
+    .score { position:fixed; top:16px; right:16px; background:transparent; color:var(--text); width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; z-index:1000; border:1px solid rgba(255,255,255,0.04); }
+    .timer{ position:fixed; top:16px; left:50%; transform:translateX(-50%); background:transparent; color:var(--text); padding:6px 10px; border-radius:6px; font-weight:700; z-index:1000; border:1px solid rgba(255,255,255,0.04); }
+  </style>
+</head>
+<body>
+  <main class="center">
+    <button class="back" id="backBtn" type="button" aria-label="Back">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M15 18L9 12L15 6" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </main>
+
+  <div class="targets-root" id="targetsRoot" aria-hidden="true"></div>
+
+  <div class="score" id="scoreDisplay">0</div>
+  <div class="timer" id="timerDisplay">01:00</div>
+
+  <script>
+    document.getElementById('backBtn').addEventListener('click', function(){ window.history.back(); });
+
+    function spawnTarget() {
+      if (timeLeft <= 0) return;
+      const root = document.getElementById('targetsRoot');
+      const size = Math.floor(Math.random() * (100 - 20 + 1)) + 20;
+      const vw = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
+      const vh = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
+      const x = Math.floor(Math.random() * vw);
+      const y = Math.floor(Math.random() * vh);
+      const el = document.createElement('div');
+      el.className = 'target';
+      el.style.width = size + 'px';
+      el.style.height = size + 'px';
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+      root.appendChild(el);
+      el.addEventListener('click', function targetClick(e){
+        e.stopPropagation();
+        score += 1;
+        document.getElementById('scoreDisplay').textContent = score;
+        el.remove();
+      });
+      setTimeout(() => el.remove(), 2000);
+    }
+
+    let score = 0;
+    let timeLeft = 60;
+    const timerEl = document.getElementById('timerDisplay');
+    function formatTime(s){ const mm = String(Math.floor(s/60)).padStart(2,'0'); const ss = String(s%60).padStart(2,'0'); return mm+':'+ss; }
+    timerEl.textContent = formatTime(timeLeft);
+
+    const endOverlay = document.createElement('div');
+    endOverlay.style.position = 'fixed';
+    endOverlay.style.inset = '0';
+    endOverlay.style.display = 'flex';
+    endOverlay.style.alignItems = 'center';
+    endOverlay.style.justifyContent = 'center';
+    endOverlay.style.background = 'rgba(11,11,11,0.96)';
+    endOverlay.style.zIndex = '2000';
+    endOverlay.style.textAlign = 'center';
+    endOverlay.style.padding = '24px';
+    endOverlay.style.boxSizing = 'border-box';
+    endOverlay.style.fontFamily = 'inherit';
+    endOverlay.style.gap = '12px';
+    endOverlay.style.flexDirection = 'column';
+    endOverlay.style.visibility = 'hidden';
+    endOverlay.setAttribute('aria-hidden', 'true');
+
+    const endTitle = document.createElement('div'); endTitle.style.fontWeight = '700'; endTitle.style.fontSize = 'clamp(18px,3.5vw,28px)'; endTitle.style.color = 'var(--text)'; endOverlay.appendChild(endTitle);
+    const endScore = document.createElement('div'); endScore.style.fontSize = 'clamp(22px,5vw,40px)'; endScore.style.fontWeight = '900'; endScore.style.color = 'var(--text)'; endOverlay.appendChild(endScore);
+    const endRating = document.createElement('div'); endRating.style.fontWeight = '700'; endRating.style.fontSize = 'clamp(16px,3vw,22px)'; endRating.style.color = 'var(--text)'; endOverlay.appendChild(endRating);
+
+    const endBackBtn = document.createElement('button'); endBackBtn.type = 'button'; endBackBtn.textContent = 'Back';
+    endBackBtn.style.background = 'linear-gradient(180deg, rgba(30,144,255,0.16), rgba(30,144,255,0.06))';
+    endBackBtn.style.color = '#fff'; endBackBtn.style.border = '0'; endBackBtn.style.padding = '0.6rem 1.2rem'; endBackBtn.style.borderRadius = '6px'; endBackBtn.style.fontWeight = '700'; endBackBtn.style.fontSize = 'clamp(14px,2.5vw,18px)'; endBackBtn.style.cursor = 'pointer'; endBackBtn.style.marginTop = '8px';
+    endBackBtn.addEventListener('click', () => { window.history.back(); });
+    endOverlay.appendChild(endBackBtn);
+
+    document.body.appendChild(endOverlay);
+
+    function getRatingLabel(s){
+      if (s < 10) return 'very bad';
+      if (s < 25) return 'bad';
+      if (s < 40) return 'fairly good';
+      if (s < 50) return 'good';
+      if (s < 65) return 'very good';
+      return 'perfect';
+    }
+
+    function showEndScreen() {
+      if (spawnInterval) { clearInterval(spawnInterval); spawnInterval = null; }
+      const root = document.getElementById('targetsRoot');
+      root.innerHTML = '';
+      endTitle.textContent = "That's it, your score is:";
+      endScore.textContent = String(score);
+      endRating.textContent = getRatingLabel(score);
+      endOverlay.style.visibility = 'visible';
+      endOverlay.setAttribute('aria-hidden', 'false');
+      endOverlay.style.pointerEvents = 'auto';
+      document.getElementById('scoreDisplay').style.pointerEvents = 'none';
+      document.getElementById('timerDisplay').style.pointerEvents = 'none';
+    }
+
+    const countdown = setInterval(() => {
+      timeLeft -= 1;
+      timerEl.textContent = formatTime(timeLeft);
+      if(timeLeft <= 0){
+        clearInterval(countdown);
+        if (spawnInterval) clearInterval(spawnInterval);
+        showEndScreen();
+      }
+    }, 1000);
+
+    let spawnInterval = setInterval(() => { if (timeLeft > 0) spawnTarget(); }, 600);
+    window.addEventListener('load', () => { if (timeLeft > 0) spawnTarget(); });
+
+    function spawnBomb() {
+      if (timeLeft <= 0) return;
+      const root = document.getElementById('targetsRoot');
+      const vw = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
+      const vh = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
+      const x = Math.floor(Math.random() * vw);
+      const y = Math.floor(Math.random() * vh);
+      const el = document.createElement('div');
+      el.className = 'bomb';
+      el.textContent = '💣';
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+      root.appendChild(el);
+      el.addEventListener('click', function bombClick(e){
+        e.stopPropagation();
+        timeLeft = 0;
+        document.getElementById('timerDisplay').textContent = formatTime(0);
+        if (spawnInterval) { clearInterval(spawnInterval); spawnInterval = null; }
+        if (bombSpawnInterval) { clearInterval(bombSpawnInterval); bombSpawnInterval = null; }
+        document.getElementById('targetsRoot').innerHTML = '';
+        showEndScreen();
+      });
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    let bombSpawnInterval = setInterval(() => {
+      if (timeLeft > 0) spawnBomb();
+    }, 2000 + Math.floor(Math.random() * 3000));
+  </script>
+</body>
+</html>
+

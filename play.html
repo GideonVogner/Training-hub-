@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Play</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .sign-container{ display:flex; align-items:center; justify-content:center; height:100%; }
+    .sign{ background:transparent; color:var(--text); padding:1.25rem 2rem; border-radius:8px; font-weight:700; font-size:clamp(20px,4vw,36px); transform: translateY(-12vh); text-align:center; }
+    .buttons{ display:flex; flex-direction:column; align-items:center; gap:0.6rem; margin-top:0.6rem; }
+    .action-button{ font-size:clamp(14px,2.5vw,18px); width:220px; text-transform:none; }
+  </style>
+</head>
+<body>
+  <div class="sign-container">
+    <div>
+      <div id="gamesHeading" class="sign">Games:</div>
+      <div class="buttons">
+        <button id="comboBtn" class="action-button accent" type="button">Training combination</button>
+        <button id="cpsBtn" class="action-button" type="button">Training CPS</button>
+        <button id="trainingBtn" class="action-button accent" type="button">Training aim</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('trainingBtn').addEventListener('click', function() { window.location.href = 'training-aim.html'; });
+    document.getElementById('cpsBtn').addEventListener('click', function() { window.location.href = 'cps.html'; });
+    document.getElementById('comboBtn').addEventListener('click', function() { window.location.href = 'training-combo.html'; });
+  </script>
+</body>
+</html>
+
